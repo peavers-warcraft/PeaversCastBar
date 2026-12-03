@@ -56,7 +56,7 @@ function ConfigUI:BuildInfoPage(parentFrame)
             "are never ticked, and events are filtered by the client rather " ..
             "than by Lua. Progress is read from the game clock instead of " ..
             "accumulated frame times, so a stutter can never drift the bar out " ..
-            "of step with the cast. The whole addon is around 80 KB with no " ..
+            "of step with the cast. The whole addon is around 110 KB with no " ..
             "bundled libraries. Every one of those numbers is re-measured on " ..
             "each release and published in the README.",
     }, {

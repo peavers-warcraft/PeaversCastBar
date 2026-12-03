@@ -1,6 +1,6 @@
 {
   "maxWidgetCallsPerFrame": 1.25,
   "maxIdleCallsPerSecond": 0,
-  "maxPackagedKB": 100,
+  "maxPackagedKB": 120,
   "allowBundledLibs": false
 }

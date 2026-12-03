@@ -50,6 +50,8 @@ EditMode.SECTIONS = {
     { key = "contents", label = "Contents" },
     { key = "appearance", label = "Appearance (All Bars)" },
     { key = "colors", label = "Colours (All Bars)" },
+    -- The rows docked under your own bar. Only on clients that have either.
+    { key = "docked", label = "Under Your Cast Bar" },
 }
 
 -- A bar taking its place from the Cooldown Manager has no position of its own.
@@ -237,11 +239,79 @@ EditMode.ENTRIES = {
         min = 0, max = 1, step = 0.05, unit = "percent", default = 0.5,
         hidden = function(cfg) return not cfg.showLatency end,
     },
+
+    ---------------------------------------------------------------- docked ---
+    -- Rows under your own cast bar. Each entry names the module that has to be
+    -- supported on this client for it to be offered (see EntriesForClient).
+    {
+        key = "showFiveSecondRule", label = "Show The Five-Second Rule", kind = "checkbox",
+        section = "docked", global = true, default = true, revealsOthers = true,
+        needs = "FiveSecondRule",
+        desc = "A thin bar under your own cast bar that runs out over "
+            .. "the five seconds after a spell that costs mana, while your mana "
+            .. "regen is down.",
+    },
+    {
+        key = "showFiveSecondRuleTime", label = "Five-Second Rule Seconds", kind = "checkbox",
+        section = "docked", global = true, default = true, needs = "FiveSecondRule",
+        desc = "The seconds left, beside the bar.",
+        hidden = function(cfg) return not cfg.showFiveSecondRule end,
+    },
+    {
+        key = "fiveSecondRuleColor", label = "Five-Second Rule Colour", kind = "color",
+        section = "docked", global = true, default = { r = 1, g = 0.82, b = 0.2 },
+        needs = "FiveSecondRule",
+        hidden = function(cfg) return not cfg.showFiveSecondRule end,
+    },
+    {
+        key = "showSwingTimer", label = "Show The Swing Timer", kind = "checkbox",
+        section = "docked", global = true, default = true, revealsOthers = true,
+        needs = "SwingTimer",
+        desc = "Thin bars under your own cast bar that fill up to your next "
+            .. "auto attack, one for each weapon.",
+    },
+    {
+        key = "showSwingTimerOffHand", label = "Off Hand", kind = "checkbox",
+        section = "docked", global = true, default = true, needs = "SwingTimer",
+        desc = "A row for your off-hand weapon, when you have one.",
+        hidden = function(cfg) return not cfg.showSwingTimer end,
+    },
+    {
+        key = "showSwingTimerRanged", label = "Ranged", kind = "checkbox",
+        section = "docked", global = true, default = true, needs = "SwingTimer",
+        desc = "A row for your ranged weapon or wand, when you have one.",
+        hidden = function(cfg) return not cfg.showSwingTimer end,
+    },
+    {
+        key = "showSwingTimerTime", label = "Swing Timer Seconds", kind = "checkbox",
+        section = "docked", global = true, default = false, needs = "SwingTimer",
+        desc = "The seconds to the next swing, beside each row.",
+        hidden = function(cfg) return not cfg.showSwingTimer end,
+    },
+    {
+        key = "swingTimerColor", label = "Melee Swing Colour", kind = "color",
+        section = "docked", global = true, default = { r = 0.85, g = 0.85, b = 0.85 },
+        needs = "SwingTimer",
+        desc = "The off hand uses a darker shade of it.",
+        hidden = function(cfg) return not cfg.showSwingTimer end,
+    },
+    {
+        key = "swingTimerRangedColor", label = "Ranged Swing Colour", kind = "color",
+        section = "docked", global = true, default = { r = 0.55, g = 0.80, b = 0.45 },
+        needs = "SwingTimer",
+        hidden = function(cfg) return not cfg.showSwingTimer end,
+    },
 }
 
 --------------------------------------------------------------------------------
 -- Registration
 --------------------------------------------------------------------------------
+
+-- Whether the module an entry or section needs works on this client.
+local function Supported(moduleName)
+    local module = PCB[moduleName]
+    return module ~= nil and module.supported == true
+end
 
 -- The sections this client has any use for.
 --
@@ -251,13 +321,32 @@ EditMode.ENTRIES = {
 -- Dropped rather than hidden row by row, because a schema groups rows into
 -- sections before either surface asks which are hidden, so hiding all four would
 -- leave an empty heading behind. Retail is untouched.
+--
+-- The docked section goes the same way on a client with neither the
+-- five-second rule nor a swing timer (retail, Mists).
 local function SectionsForClient(sections)
-    if PCB.CooldownManager:IsSupported() then return sections end
+    local hasCooldownManager = PCB.CooldownManager:IsSupported()
+    local hasDocked = Supported("FiveSecondRule") or Supported("SwingTimer")
 
     local out = {}
     for _, section in ipairs(sections) do
-        if section.key ~= "cooldown" then
+        local keep = true
+        if section.key == "cooldown" then keep = hasCooldownManager end
+        if section.key == "docked" then keep = hasDocked end
+        if keep then
             out[#out + 1] = section
+        end
+    end
+    return out
+end
+
+-- The docked rows' settings, only where the client has what they show.
+-- Elsewhere they would be controls for a bar that never appears.
+local function EntriesForClient(entries)
+    local out = {}
+    for _, entry in ipairs(entries) do
+        if not entry.needs or Supported(entry.needs) then
+            out[#out + 1] = entry
         end
     end
     return out
@@ -269,7 +358,7 @@ function EditMode:BuildSchema()
     self.schema = PeaversCommons.SettingsSchema:New({
         config = PCB.Config,
         sections = SectionsForClient(self.SECTIONS),
-        entries = self.ENTRIES,
+        entries = EntriesForClient(self.ENTRIES),
         scope = function(config, unitKey) return config:GetUnit(unitKey) or {} end,
         scopeDefaults = function(config, unitKey)
             local units = config.defaults and config.defaults.units
