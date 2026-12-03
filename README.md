@@ -5,7 +5,7 @@
 
 An ultra-lightweight replacement for the default cast bars — player, target, focus and pet — that can take its width and position straight from Blizzard's Cooldown Manager.
 
-**~80 KB. No bundled libraries. Around one client call per frame while casting, and nothing at all when idle.**
+**~110 KB. No bundled libraries. Around one client call per frame while casting, and nothing at all when idle.**
 
 Part of the **Peavers Ultra Performance** family: addons that hold themselves to a published budget, measured on every push.
 
@@ -58,6 +58,8 @@ How it gets there:
 - **Attach to the Cooldown Manager** — pin the bar above or below a row so it follows it around Edit Mode
 - Distinct colours for casting, channelling, uninterruptible casts and interrupts
 - Latency zone on the player bar, marking the tail of the cast where recasting is already safe
+- **Five-second rule** (WoW Forever, Classic Era, Anniversary) — a slim bar under the player cast bar counts down the five seconds after a mana spell until full mana regeneration resumes
+- **Swing timer** (WoW Forever) — main hand, off hand and ranged rows under the player cast bar, filling toward your next auto-attack
 - Empowered cast stage markers for Evokers
 - Spell icon on either side, spell name, remaining cast time, and a moving spell spark — all optional
 - Only the displayed cast's own events can end its bar, so mashing a spell key during a cast never kills the bar underneath it

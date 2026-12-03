@@ -18,6 +18,8 @@ local CastBar = PCB.CastBar
 local Blizzard = PCB.Blizzard
 local CooldownManager = PCB.CooldownManager
 local Secret = PCB.Secret
+local FiveSecondRule = PCB.FiveSecondRule
+local SwingTimer = PCB.SwingTimer
 
 local Core = {}
 PCB.Core = Core
@@ -165,8 +167,23 @@ function Core:ApplyConfig()
         end
     end
 
+    self:ApplyDocked()
     Blizzard:Apply(config)
     self:UpdatePlayerUnit()
+end
+
+-- The rows docked under the player bar (see DockBar.lua): the five-second rule
+-- first, then the swing timers under it. Each returns the height it took.
+function Core:ApplyDocked()
+    local bar = self.bars.player
+    local unitCfg = PCB.Config:GetUnit("player")
+    local offset = 0
+    if FiveSecondRule then
+        offset = offset + FiveSecondRule:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
+    end
+    if SwingTimer then
+        SwingTimer:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
+    end
 end
 
 -- Re-run layout only. Used by the Cooldown Manager listener, where nothing about
@@ -217,6 +234,7 @@ function Core:SetUnlocked(unlocked)
         end
     end
 
+    self:ApplyDocked()
     return self.unlocked
 end
 

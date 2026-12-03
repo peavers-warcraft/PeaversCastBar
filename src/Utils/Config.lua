@@ -102,6 +102,20 @@ local PCB_DEFAULTS = {
     showSpark = true,
     showLatency = true,
 
+    -- Five-second rule strip on the player bar (Forever, Classic Era and
+    -- Anniversary only; see FiveSecondRule.lua)
+    showFiveSecondRule = true,
+    showFiveSecondRuleTime = true,
+    fiveSecondRuleColor = { r = 1, g = 0.82, b = 0.2 },
+
+    -- Swing timer rows under the player bar (WoW Forever only; see SwingTimer.lua)
+    showSwingTimer = true,
+    showSwingTimerOffHand = true,
+    showSwingTimerRanged = true,
+    showSwingTimerTime = false,
+    swingTimerColor = { r = 0.85, g = 0.85, b = 0.85 },
+    swingTimerRangedColor = { r = 0.55, g = 0.80, b = 0.45 },
+
     units = BuildUnitDefaults(),
 }
 

@@ -22,6 +22,9 @@ src\Core\Blizzard.lua
 src\Core\CooldownManager.lua
 src\Utils\Config.lua
 src\UI\CastBar.lua
+src\UI\DockBar.lua
+src\Core\FiveSecondRule.lua
+src\Core\SwingTimer.lua
 src\Core\Core.lua
 src\Utils\ConfigUI.lua
 src\Utils\EditMode.lua
