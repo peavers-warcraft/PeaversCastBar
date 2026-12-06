@@ -5,7 +5,7 @@
 
 An ultra-lightweight replacement for the default cast bars — player, target, focus and pet — that can take its width and position straight from Blizzard's Cooldown Manager.
 
-**~110 KB. No bundled libraries. Around one client call per frame while casting, and nothing at all when idle.**
+**~125 KB. No bundled libraries. Around one client call per frame while casting, and nothing at all when idle.**
 
 Part of the **Peavers Ultra Performance** family: addons that hold themselves to a published budget, measured on every push.
 
