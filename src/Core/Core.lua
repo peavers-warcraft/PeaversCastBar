@@ -20,6 +20,7 @@ local CooldownManager = PCB.CooldownManager
 local Secret = PCB.Secret
 local FiveSecondRule = PCB.FiveSecondRule
 local SwingTimer = PCB.SwingTimer
+local FlightTimer = PCB.FlightTimer
 
 local Core = {}
 PCB.Core = Core
@@ -170,6 +171,12 @@ function Core:ApplyConfig()
     self:ApplyDocked()
     Blizzard:Apply(config)
     self:UpdatePlayerUnit()
+
+    -- Last, so a flight resumed after a /reload draws over a bar that is
+    -- already laid out and pointed at the right unit.
+    if FlightTimer then
+        FlightTimer:Apply(config, self.bars.player, config:GetUnit("player"))
+    end
 end
 
 -- The rows docked under the player bar (see DockBar.lua): the five-second rule

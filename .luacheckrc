@@ -17,4 +17,4 @@ stds.wow        = base.wow
 
 -- base.globals (PeaversChangelogs, SlashCmdList) + this addon's SavedVariables.
 globals = base.globals
-for _, g in ipairs({"PeaversCastBarDB"}) do globals[#globals + 1] = g end
+for _, g in ipairs({"PeaversCastBarDB", "PeaversCastBarFlightDB"}) do globals[#globals + 1] = g end

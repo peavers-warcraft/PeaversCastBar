@@ -42,6 +42,11 @@ local BACKDROP = {
     edgeSize = 1,
 }
 
+-- The flight-path journey (see FlightTimer.lua). The gryphon has been in every
+-- client since the original release, so there is no client to check it on.
+local FLIGHT_ICON = "Interface\\Icons\\Ability_Mount_Gryphon_01"
+local FLIGHT_COLOR = { r = 0.85, g = 0.70, b = 0.30 }
+
 local PREVIEW_TEXT = {
     player = "Preview Cast",
     target = "Target Cast",
@@ -260,7 +265,7 @@ function CastBar:Layout(appearance, unitCfg, unlocked)
 
     -- Recomputed rather than blanked: Layout also runs mid-cast, whenever a
     -- matched Cooldown Manager row resizes.
-    self.spark:SetShown(self.mode == "manual" and appearance.showSpark ~= false)
+    self.spark:SetShown(self:WantsSpark())
 
     local fontFace = appearance.fontFace or Utils.GetDefaultFont()
     local fontSize = appearance.fontSize or 11
@@ -372,6 +377,14 @@ end
 --------------------------------------------------------------------------------
 -- Cast tracking
 --------------------------------------------------------------------------------
+
+-- The spark marks a moving edge, so it shows only where the fill is moving:
+-- a readable cast, or a flight whose length has been learned.
+function CastBar:WantsSpark()
+    if not self.appearance or self.appearance.showSpark == false then return false end
+    if self.mode == "manual" then return true end
+    return self.mode == "flight" and self.flight ~= nil and self.flight.duration ~= nil
+end
 
 function CastBar:SetBarColor(key, fallback)
     local color = self.appearance and self.appearance[key]
@@ -496,6 +509,11 @@ function CastBar:Refresh()
 
     local cast = ReadCast(self.unit)
     if not cast then
+        -- Nothing being cast, but a flight in progress still owns the bar.
+        if self.flight then
+            self:DrawFlight()
+            return
+        end
         self:Stop()
         return
     end
@@ -580,7 +598,7 @@ function CastBar:Refresh()
         self:ClearPips()
     end
 
-    self.spark:SetShown(self.mode == "manual" and (self.appearance and self.appearance.showSpark ~= false))
+    self.spark:SetShown(self:WantsSpark())
     self.frame:Show()
 end
 
@@ -596,6 +614,11 @@ function CastBar:MarkFailed()
 end
 
 function CastBar:Stop(failed)
+    -- A flight is ended by FlightTimer alone (through EndFlight, which clears
+    -- it first). A stray stop event on the unit mid-flight belongs to nothing
+    -- on the bar.
+    if self.mode == "flight" and self.flight then return end
+
     self.cast = nil
     self.mode = nil
     self.spark:Hide()
@@ -637,6 +660,100 @@ function CastBar:SetEnabled(enabled)
     self.enabled = enabled and true or false
     if not self.enabled and not self.previewing then
         self:Hide()
+    end
+end
+
+--------------------------------------------------------------------------------
+-- Flight paths
+--
+-- FlightTimer owns the journey and hands it over as a table: the destination
+-- `name`, the GetTime() it took off at, and the route's learned `duration` in
+-- seconds, or nil while the route has not been flown before. With a duration
+-- the bar fills toward landing and the time counts down; without one the bar
+-- sits full and the time counts up, since there is nothing honest to count
+-- down from.
+--
+-- Nobody casts on a taxi, so the bar is otherwise idle. A cast that does turn
+-- up still wins; the flight comes back when it ends.
+--------------------------------------------------------------------------------
+
+-- m:ss, or h:mm:ss for the very longest routes.
+function CastBar.FormatClock(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    local secs = seconds % 60
+    if hours > 0 then
+        return string.format("%d:%02d:%02d", hours, minutes, secs)
+    end
+    return string.format("%d:%02d", minutes, secs)
+end
+
+function CastBar:ShowFlight(flight)
+    self.flight = flight
+    if not self.enabled or self.previewing then return end
+    -- A cast on the bar keeps it; Refresh puts the flight back afterwards.
+    if self.cast then return end
+    self:DrawFlight()
+end
+
+function CastBar:DrawFlight()
+    local flight = self.flight
+    if not flight then return end
+
+    self.cast = nil
+    self.castID = nil
+    self.fading = nil
+    self.failed = nil
+    self.mode = "flight"
+    self.flightSeconds = nil
+    self:ClearSecretTimer()
+    self.frame:SetAlpha(1)
+
+    self:SetBarColor("flightColor", FLIGHT_COLOR)
+    self.bar:SetReverseFill(false)
+    self.bar:SetMinMaxValues(0, 1)
+    -- An unlearned route has no progress to show; it is drawn full once here
+    -- and never touched again by the per-frame update.
+    self.bar:SetValue(flight.duration and 0 or 1)
+    self.icon:SetTexture(FLIGHT_ICON)
+    self.spellText:SetText(flight.name or "")
+    self.timeText:SetText("")
+    self.latency:Hide()
+    self:ClearPips()
+
+    self:UpdateFlight(GetTime())
+    self.spark:SetShown(self:WantsSpark())
+    self.frame:Show()
+end
+
+-- One SetValue a frame on a learned route, none on an unlearned one, and the
+-- clock only when the whole second it shows changes.
+function CastBar:UpdateFlight(now)
+    local flight = self.flight
+    local elapsed = math.max(0, now - (flight.startTime or now))
+
+    local seconds
+    local duration = flight.duration
+    if duration and duration > 0 then
+        self.bar:SetValue(math.min(elapsed / duration, 1))
+        -- Rounded up, so the clock reads 0:00 only once the bar is full.
+        seconds = math.max(0, math.ceil(duration - elapsed))
+    else
+        seconds = math.floor(elapsed)
+    end
+
+    if self.showTime and seconds ~= self.flightSeconds then
+        self.flightSeconds = seconds
+        self.timeText:SetText(CastBar.FormatClock(seconds))
+    end
+end
+
+function CastBar:EndFlight()
+    self.flight = nil
+    self.flightSeconds = nil
+    if self.mode == "flight" then
+        self:Stop()
     end
 end
 
@@ -724,9 +841,16 @@ function CastBar:OnUpdate(elapsed)
         self.fading = self.fading - elapsed
         if self.fading <= 0 then
             self:Hide()
+            -- A cast that ended mid-flight hands the bar back to the flight.
+            if self.flight and self.enabled then self:DrawFlight() end
         else
             self.frame:SetAlpha(self.fading / FADE_TIME)
         end
+        return
+    end
+
+    if self.mode == "flight" then
+        self:UpdateFlight(GetTime())
         return
     end
 

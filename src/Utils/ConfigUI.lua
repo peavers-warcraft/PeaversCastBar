@@ -46,6 +46,13 @@ function ConfigUI:BuildInfoPage(parentFrame)
             "/pcb unlock (or the button on each unit's page) to park a preview " ..
             "bar on screen and drag it where you want it.",
 
+        { header = "Flight paths" },
+        "On a flight path your own cast bar shows where you are going and " ..
+            "how long until you land. The game never says how long a flight " ..
+            "takes, so the first flight on each route counts up while it " ..
+            "learns; every flight on that route after that counts down. Route " ..
+            "times are kept for every character on the account.",
+
         { header = "Blizzard's own bars" },
         "Each unit hands its default cast bar over when you enable it, and " ..
             "hands it straight back when you turn it off - no reload needed.",
