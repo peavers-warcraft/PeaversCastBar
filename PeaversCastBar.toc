@@ -13,7 +13,7 @@
 ## X-Curse-Project-ID: 1677151
 
 ## Dependencies: PeaversCommons, PeaversConfig
-## SavedVariables: PeaversCastBarDB
+## SavedVariables: PeaversCastBarDB, PeaversCastBarFlightDB
 
 Changelog.lua
 
@@ -25,6 +25,7 @@ src\UI\CastBar.lua
 src\UI\DockBar.lua
 src\Core\FiveSecondRule.lua
 src\Core\SwingTimer.lua
+src\Core\FlightTimer.lua
 src\Core\Core.lua
 src\Utils\ConfigUI.lua
 src\Utils\EditMode.lua

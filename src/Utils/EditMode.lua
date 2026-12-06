@@ -239,6 +239,20 @@ EditMode.ENTRIES = {
         min = 0, max = 1, step = 0.05, unit = "percent", default = 0.5,
         hidden = function(cfg) return not cfg.showLatency end,
     },
+    {
+        key = "showFlightTimer", label = "Show Flight Paths", kind = "checkbox",
+        section = "colors", global = true, default = true, revealsOthers = true,
+        needs = "FlightTimer",
+        desc = "Your own cast bar shows the destination and the time left while "
+            .. "you are on a flight path. The first flight on a route counts up "
+            .. "while it learns how long the route takes.",
+    },
+    {
+        key = "flightColor", label = "Flight Colour", kind = "color",
+        section = "colors", global = true, default = { r = 0.85, g = 0.70, b = 0.30 },
+        needs = "FlightTimer",
+        hidden = function(cfg) return not cfg.showFlightTimer end,
+    },
 
     ---------------------------------------------------------------- docked ---
     -- Rows under your own cast bar. Each entry names the module that has to be

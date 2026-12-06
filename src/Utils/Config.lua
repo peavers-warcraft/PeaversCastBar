@@ -102,6 +102,12 @@ local PCB_DEFAULTS = {
     showSpark = true,
     showLatency = true,
 
+    -- Flight-path journeys on the player bar (see FlightTimer.lua). The learned
+    -- route times live in PeaversCastBarFlightDB, apart from the settings, so
+    -- a settings reset does not forget every route.
+    showFlightTimer = true,
+    flightColor = { r = 0.85, g = 0.70, b = 0.30 },
+
     -- Five-second rule strip on the player bar (Forever, Classic Era and
     -- Anniversary only; see FiveSecondRule.lua)
     showFiveSecondRule = true,
