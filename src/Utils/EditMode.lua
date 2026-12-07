@@ -55,7 +55,24 @@ EditMode.SECTIONS = {
 }
 
 -- A bar taking its place from the Cooldown Manager has no position of its own.
-local function WhenFree(cfg) return cfg.anchorToCooldownManager end
+--
+-- Only where there IS a Cooldown Manager, though. On a client without one -
+-- Forever, or Classic - the section that would untick these is dropped (see
+-- SectionsForClient), and the bar already falls back to its own width and
+-- position at runtime. Hiding the rows there too would leave an empty Position
+-- box and a missing Width slider with no way to get either back, which is what
+-- a PeaversUI Standard layout, or a profile carried over from retail, produced.
+local function CooldownManagerInEffect()
+    return PCB.CooldownManager:IsSupported()
+end
+
+local function WhenFree(cfg)
+    return cfg.anchorToCooldownManager and CooldownManagerInEffect()
+end
+
+local function WhenMatched(cfg)
+    return cfg.matchCooldownManager and CooldownManagerInEffect()
+end
 
 EditMode.ENTRIES = {
     ------------------------------------------------------------------- bar ---
@@ -67,7 +84,7 @@ EditMode.ENTRIES = {
         key = "width", label = "Width", kind = "slider", section = "bar",
         min = 80, max = 500, step = 2, unit = "px",
         -- Width comes from the Cooldown Manager when matched to it.
-        hidden = function(cfg) return cfg.matchCooldownManager end,
+        hidden = WhenMatched,
     },
     {
         key = "height", label = "Height", kind = "slider", section = "bar",
