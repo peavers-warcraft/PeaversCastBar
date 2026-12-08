@@ -667,11 +667,11 @@ end
 -- Flight paths
 --
 -- FlightTimer owns the journey and hands it over as a table: the destination
--- `name`, the GetTime() it took off at, and the route's learned `duration` in
--- seconds, or nil while the route has not been flown before. With a duration
--- the bar fills toward landing and the time counts down; without one the bar
--- sits full and the time counts up, since there is nothing honest to count
--- down from.
+-- `name`, the GetTime() it took off at, and the route's `duration` in seconds:
+-- learned, or `estimated` for a route not flown yet, or nil when there was
+-- nothing to estimate from. With a duration the bar fills toward landing and
+-- the time counts down, an estimate marked with a "~"; without one the bar sits
+-- full and the time counts up, since there is nothing honest to count down from.
 --
 -- Nobody casts on a taxi, so the bar is otherwise idle. A cast that does turn
 -- up still wins; the flight comes back when it ends.
@@ -745,7 +745,8 @@ function CastBar:UpdateFlight(now)
 
     if self.showTime and seconds ~= self.flightSeconds then
         self.flightSeconds = seconds
-        self.timeText:SetText(CastBar.FormatClock(seconds))
+        self.timeText:SetText((flight.estimated and duration and "~" or "")
+            .. CastBar.FormatClock(seconds))
     end
 end
 
