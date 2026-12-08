@@ -60,7 +60,7 @@ How it gets there:
 - Latency zone on the player bar, marking the tail of the cast where recasting is already safe
 - **Five-second rule** (WoW Forever, Classic Era, Anniversary) — a slim bar under the player cast bar counts down the five seconds after a mana spell until full mana regeneration resumes
 - **Swing timer** (WoW Forever) — main hand, off hand and ranged rows under the player cast bar, filling toward your next auto-attack
-- **Flight paths** — while you are on a flight path the player cast bar shows the destination and counts down to landing. The first flight on a route counts up while it learns the route's time; every flight after that counts down
+- **Flight paths** — while you are on a flight path the player cast bar shows the destination and counts down to landing. A route you have not flown yet counts down from an estimate (marked with a ~) worked out from the flight map and the routes you have already flown; once you land, it uses the route's real time
 - Empowered cast stage markers for Evokers
 - Spell icon on either side, spell name, remaining cast time, and a moving spell spark — all optional
 - Only the displayed cast's own events can end its bar, so mashing a spell key during a cast never kills the bar underneath it

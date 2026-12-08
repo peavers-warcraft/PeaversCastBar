@@ -261,8 +261,8 @@ EditMode.ENTRIES = {
         section = "colors", global = true, default = true, revealsOthers = true,
         needs = "FlightTimer",
         desc = "Your own cast bar shows the destination and the time left while "
-            .. "you are on a flight path. The first flight on a route counts up "
-            .. "while it learns how long the route takes.",
+            .. "you are on a flight path. A route you have not flown yet counts "
+            .. "down from an estimate, marked with a ~, until you land.",
     },
     {
         key = "flightColor", label = "Flight Colour", kind = "color",

@@ -5,8 +5,9 @@
 -- that the next flight on it counts down, that an early landing is not kept as
 -- the route's time, that a /reload mid-flight resumes from the saved start but
 -- a long gap does not, that a stray stop event cannot end the flight, that a
--- cast mid-flight hands the bar back afterwards, and that turning the timer off
--- takes it down.
+-- cast mid-flight hands the bar back afterwards, that turning the timer off
+-- takes it down, and that a route not flown yet counts down from an estimate
+-- measured off the flight map and calibrated by the learned routes.
 --------------------------------------------------------------------------------
 
 ---@diagnostic disable: duplicate-set-field
@@ -278,5 +279,118 @@ h.equal("player bar off: bar hidden", bar.frame:IsShown(), false)
 -- And with no flight map open there is nothing for a hooked TakeTaxiNode to do.
 TakeTaxiNode(2)
 h.equal("inactive: a taxi request is ignored", timer.pending, nil)
+
+--------------------------------------------------------------------------------
+-- A route not flown yet counts down from an estimate
+--
+-- A map 20000 by 10000 yards. Ironforge is 1000 yd north of Stormwind, and the
+-- route to Sentinel Hill goes by way of Ironforge: 1000 yd, then 2828.4 yd.
+--------------------------------------------------------------------------------
+
+local POSITIONS = { { x = 0.5, y = 0.5 }, { x = 0.5, y = 0.4 }, { x = 0.4, y = 0.6 } }
+local HOPS = { [2] = { { 1, 2 } }, [3] = { { 1, 2 }, { 2, 3 } } }
+local VIA_IRONFORGE = 1000 + math.sqrt(2000 ^ 2 + 2000 ^ 2)
+local SENTINEL = "Stormwind, Elwynn > Sentinel Hill, Westfall"
+
+local function near(a, b) return type(a) == "number" and math.abs(a - b) < 0.05 end
+
+local function installMap()
+	_G.GetTaxiMapID = function() return 1415 end
+	_G.C_Map = { GetMapWorldSize = function() return 20000, 10000 end }
+	_G.TaxiNodePosition = function(slot)
+		local p = POSITIONS[slot]
+		if p then return p.x, p.y end
+	end
+	_G.GetNumRoutes = function(slot) return HOPS[slot] and #HOPS[slot] or 0 end
+	_G.TaxiGetNodeSlot = function(slot, hop, isSource)
+		local step = HOPS[slot] and HOPS[slot][hop]
+		if step then return isSource and step[1] or step[2] end
+	end
+end
+
+-- Learned before path lengths were kept: a time and nothing else.
+_G.PeaversCastBarFlightDB = { times = { [ROUTE] = 100 } }
+timer = loadFlightTimer()
+installMap()
+bar = h.bar(CastBar)
+timer:Apply(APPEARANCE, bar, PLAYER)
+
+fire(timer, "TAXIMAP_OPENED")
+h.check("map: path follows the hops", near(timer.mapPaths[3], VIA_IRONFORGE))
+h.equal("map: measured in yards", timer.mapUnit, "yd")
+h.equal("map: no path to where you are", timer.mapPaths[1], nil)
+
+TakeTaxiNode(3)
+onTaxi = true
+tick()
+h.check("estimate: from the learned route's pace",
+	near(bar.flight.duration, VIA_IRONFORGE * 100 / 1000))
+h.equal("estimate: marked as one", bar.flight.estimated, true)
+h.equal("estimate: starts empty", bar.bar:GetValue(), 0)
+h.equal("estimate: counts down, marked", bar.timeText:GetText(), "~6:23")
+h.check("estimate: kept for a /reload", near(PeaversCastBarFlightDB.current.estimate, 382.84))
+
+advance(100)
+bar:OnUpdate(0.016)
+h.equal("estimate: counting down", bar.timeText:GetText(), "~4:43")
+
+advance(300)
+land(timer)
+h.equal("estimate: the real time is learned", PeaversCastBarFlightDB.times[SENTINEL], 400)
+h.check("estimate: its length kept with it",
+	near(PeaversCastBarFlightDB.paths[SENTINEL].length, VIA_IRONFORGE))
+h.equal("estimate: its unit kept with it", PeaversCastBarFlightDB.paths[SENTINEL].unit, "yd")
+for _ = 1, 30 do bar:OnUpdate(0.016) end
+
+takeOff(timer, 3)
+h.equal("learned beats estimated", bar.flight.duration, 400)
+h.equal("learned: not marked", bar.flight.estimated, nil)
+h.equal("learned: clock unmarked", bar.timeText:GetText(), "6:40")
+advance(400)
+land(timer)
+for _ = 1, 30 do bar:OnUpdate(0.016) end
+
+-- A kept length calibrates from anywhere, with no map open to measure from.
+timer.mapPaths = nil
+h.check("rate: from kept lengths alone", near(timer:Rate("yd"), 400 / VIA_IRONFORGE))
+h.equal("rate: nothing in another unit", timer:Rate("map:9"), nil)
+
+-- No hops to follow: as the crow flies.
+_G.TaxiGetNodeSlot = nil
+fire(timer, "TAXIMAP_OPENED")
+h.check("no hops: straight line", near(timer.mapPaths[3], math.sqrt(2000 ^ 2 + 1000 ^ 2)))
+
+-- The retail flight map's positions, preferred where it gives them.
+installMap()
+_G.TaxiNodePosition = nil
+_G.C_TaxiMap = { GetAllTaxiNodes = function()
+	local all = {}
+	for slot, p in ipairs(POSITIONS) do
+		all[#all + 1] = { slotIndex = slot, name = NODES[slot].name, position = { x = p.x, y = p.y } }
+	end
+	return all
+end }
+fire(timer, "TAXIMAP_OPENED")
+h.check("C_TaxiMap positions: same path", near(timer.mapPaths[3], VIA_IRONFORGE))
+
+-- A map that will not say how big it is is measured in its own units.
+_G.C_Map = nil
+fire(timer, "TAXIMAP_OPENED")
+h.equal("no world size: map units", timer.mapUnit, "map:1415")
+-- Calibrated by the two learned routes from here, measured now in the same
+-- units, and not by the kept length, which is in yards.
+h.check("no world size: calibrated in its own units",
+	near(timer:Estimate({ length = 1, unit = "map:1415" }), 500 / (0.1 + 0.1 + math.sqrt(0.05))))
+
+-- A map that throws is no reason to lose the flight.
+_G.GetNumRoutes = function() error("boom") end
+_G.C_TaxiMap = nil
+_G.TaxiNodePosition = function() error("boom") end
+fire(timer, "TAXIMAP_OPENED")
+h.equal("throwing map: no paths", timer.mapPaths and next(timer.mapPaths), nil)
+takeOff(timer, 2)
+h.equal("throwing map: still flies", bar.mode, "flight")
+h.equal("throwing map: learned route still counts down", bar.flight.duration, 100)
+land(timer)
 
 os.exit(h.report("flight timer"))

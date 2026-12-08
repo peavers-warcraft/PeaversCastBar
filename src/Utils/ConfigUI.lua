@@ -49,9 +49,10 @@ function ConfigUI:BuildInfoPage(parentFrame)
         { header = "Flight paths" },
         "On a flight path your own cast bar shows where you are going and " ..
             "how long until you land. The game never says how long a flight " ..
-            "takes, so the first flight on each route counts up while it " ..
-            "learns; every flight on that route after that counts down. Route " ..
-            "times are kept for every character on the account.",
+            "takes, so each route's time is learned when you land. A route " ..
+            "you have not flown yet counts down from an estimate, shown with " ..
+            "a ~, worked out from the map and the routes you have flown. " ..
+            "Route times are kept for every character on the account.",
 
         { header = "Blizzard's own bars" },
         "Each unit hands its default cast bar over when you enable it, and " ..
