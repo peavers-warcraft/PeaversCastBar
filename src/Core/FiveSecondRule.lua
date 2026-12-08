@@ -55,7 +55,7 @@ end
 
 function FiveSecondRule.CostsMana(spellID)
     if spellID == nil or IsSecret(spellID) then return false end
-    local getCost = (C_Spell and C_Spell.GetSpellPowerCost) or GetSpellPowerCost
+    local getCost = (C_Spell and C_Spell.GetSpellPowerCost) or _G.GetSpellPowerCost
     if type(getCost) ~= "function" then return false end
 
     local ok, costs = pcall(getCost, spellID)

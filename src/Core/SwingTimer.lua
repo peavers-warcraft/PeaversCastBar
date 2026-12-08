@@ -29,14 +29,14 @@ local DockBar = PCB.DockBar
 local SwingTimer = {}
 PCB.SwingTimer = SwingTimer
 
-SwingTimer.supported = type(C_SwingTimer) == "table"
+SwingTimer.supported = type(_G.C_SwingTimer) == "table"
 
 local FILL_HEIGHT = 4
 local DEFAULT_COLOR = { r = 0.85, g = 0.85, b = 0.85 }
 local DEFAULT_RANGED_COLOR = { r = 0.55, g = 0.80, b = 0.45 }
 local OFF_HAND_SHADE = 0.75 -- the off hand is the main hand's colour, darker
 
-local SwingType = (Enum and Enum.PlayerSwingType) or {}
+local SwingType = (Enum and rawget(Enum, "PlayerSwingType")) or {}
 
 -- In row order. `speed` is the UnitAttackSpeed return for the weapon;
 -- `setting` is the switch for the row, nil for the main hand, which has its
