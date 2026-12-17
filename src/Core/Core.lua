@@ -20,6 +20,7 @@ local CooldownManager = PCB.CooldownManager
 local Secret = PCB.Secret
 local FiveSecondRule = PCB.FiveSecondRule
 local SwingTimer = PCB.SwingTimer
+local CombatBar = PCB.CombatBar
 local FlightTimer = PCB.FlightTimer
 
 local Core = {}
@@ -180,7 +181,8 @@ function Core:ApplyConfig()
 end
 
 -- The rows docked under the player bar (see DockBar.lua): the five-second rule
--- first, then the swing timers under it. Each returns the height it took.
+-- first, the swing timers under it, then the in-combat row at the bottom.
+-- Each returns the height it took.
 function Core:ApplyDocked()
     local bar = self.bars.player
     local unitCfg = PCB.Config:GetUnit("player")
@@ -189,7 +191,10 @@ function Core:ApplyDocked()
         offset = offset + FiveSecondRule:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
     end
     if SwingTimer then
-        SwingTimer:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
+        offset = offset + SwingTimer:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
+    end
+    if CombatBar then
+        CombatBar:Apply(PCB.Config, bar, unitCfg, self.unlocked, offset)
     end
 end
 

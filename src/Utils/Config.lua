@@ -122,6 +122,12 @@ local PCB_DEFAULTS = {
     swingTimerColor = { r = 0.85, g = 0.85, b = 0.85 },
     swingTimerRangedColor = { r = 0.55, g = 0.80, b = 0.45 },
 
+    -- Row under the player bar shown while in combat (every client; see
+    -- CombatBar.lua)
+    showCombatBar = true,
+    showCombatBarText = true,
+    combatBarColor = { r = 0.85, g = 0.25, b = 0.25 },
+
     units = BuildUnitDefaults(),
 }
 

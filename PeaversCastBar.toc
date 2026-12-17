@@ -25,6 +25,7 @@ src\UI\CastBar.lua
 src\UI\DockBar.lua
 src\Core\FiveSecondRule.lua
 src\Core\SwingTimer.lua
+src\Core\CombatBar.lua
 src\Core\FlightTimer.lua
 src\Core\Core.lua
 src\Utils\ConfigUI.lua

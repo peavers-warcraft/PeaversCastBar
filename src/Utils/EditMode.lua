@@ -50,7 +50,7 @@ EditMode.SECTIONS = {
     { key = "contents", label = "Contents" },
     { key = "appearance", label = "Appearance (All Bars)" },
     { key = "colors", label = "Colours (All Bars)" },
-    -- The rows docked under your own bar. Only on clients that have either.
+    -- The rows docked under your own bar.
     { key = "docked", label = "Under Your Cast Bar" },
 }
 
@@ -332,6 +332,25 @@ EditMode.ENTRIES = {
         needs = "SwingTimer",
         hidden = function(cfg) return not cfg.showSwingTimer end,
     },
+    {
+        key = "showCombatBar", label = "Show In Combat", kind = "checkbox",
+        section = "docked", global = true, default = true, revealsOthers = true,
+        needs = "CombatBar",
+        desc = "A thin bar under your own cast bar for as long as you are in "
+            .. "combat. When it goes, you can drink or mount.",
+    },
+    {
+        key = "showCombatBarText", label = "In Combat Label", kind = "checkbox",
+        section = "docked", global = true, default = true, needs = "CombatBar",
+        desc = "\"In combat\" beside the bar.",
+        hidden = function(cfg) return not cfg.showCombatBar end,
+    },
+    {
+        key = "combatBarColor", label = "In Combat Colour", kind = "color",
+        section = "docked", global = true, default = { r = 0.85, g = 0.25, b = 0.25 },
+        needs = "CombatBar",
+        hidden = function(cfg) return not cfg.showCombatBar end,
+    },
 }
 
 --------------------------------------------------------------------------------
@@ -353,11 +372,12 @@ end
 -- sections before either surface asks which are hidden, so hiding all four would
 -- leave an empty heading behind. Retail is untouched.
 --
--- The docked section goes the same way on a client with neither the
--- five-second rule nor a swing timer (retail, Mists).
+-- The docked section goes the same way on a client with none of its rows. The
+-- in-combat row works everywhere, so in practice it always stays.
 local function SectionsForClient(sections)
     local hasCooldownManager = PCB.CooldownManager:IsSupported()
     local hasDocked = Supported("FiveSecondRule") or Supported("SwingTimer")
+        or Supported("CombatBar")
 
     local out = {}
     for _, section in ipairs(sections) do
