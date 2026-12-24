@@ -13,7 +13,8 @@ local h = dofile((debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\][^/\\]+$"
 
 local SECRET = setmetatable({}, { __eq = function() error("compared a secret") end })
 
--- What the client would answer.
+-- What the client would answer. The combat flag can also be SECRET, which is not a boolean.
+---@type any
 local affecting = false -- UnitAffectingCombat("player")
 local lockdown = false  -- InCombatLockdown()
 
