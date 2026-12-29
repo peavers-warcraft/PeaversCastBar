@@ -38,7 +38,7 @@ Scenarios driven against the real addon source, outside the game:
 | channel, 3s at 144fps | 1.07 | 430 frames driven |
 | idle, nothing casting | 0.00 | frame hidden, never ticked |
 
-<sub>3,833 lines of Lua · 139.5 KB packaged · no bundled libraries</sub>
+<sub>3,834 lines of Lua · 139.5 KB packaged · no bundled libraries</sub>
 
 <!-- perf:end -->
 
