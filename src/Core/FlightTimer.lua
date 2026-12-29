@@ -157,8 +157,9 @@ function FlightTimer:ReadPaths(count, originSlot)
     local positions = NodePositions(count, mapID)
 
     local width, height
-    if mapID and type(C_Map) == "table" then
-        width, height = Call(C_Map.GetMapWorldSize, mapID)
+    local map = _G.C_Map
+    if mapID and type(map) == "table" then
+        width, height = Call(map.GetMapWorldSize, mapID)
         width, height = Number(width), Number(height)
     end
     local unit = "yd"
